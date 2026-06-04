@@ -6,6 +6,7 @@
         xmlns:controls="clr-namespace:MondrAIn.App.Controls"
         mc:Ignorable="d"
         Title="mondrAIn"
+        Icon="pack://application:,,,/Assets/mondrAIn.ico"
         MinHeight="480"
         MinWidth="640"
         Height="720"
