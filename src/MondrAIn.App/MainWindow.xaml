@@ -43,8 +43,13 @@
                         IsEnabled="{Binding HasSourceImage}" />
                 <Button Margin="12,0,0,0"
                         Padding="16,8"
-                        Content="Flip"
-                        Command="{Binding ApplyFlipCommand}"
+                        Content="Flip Horizontally"
+                        Command="{Binding ApplyFlipHorizontalCommand}"
+                        IsEnabled="{Binding HasSourceImage}" />
+                <Button Margin="12,0,0,0"
+                        Padding="16,8"
+                        Content="Flip Vertically"
+                        Command="{Binding ApplyFlipVerticalCommand}"
                         IsEnabled="{Binding HasSourceImage}" />
             </StackPanel>
             <Button Padding="16,8"

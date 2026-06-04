@@ -3,27 +3,27 @@ using MondrAIn.Core.Transformations;
 
 namespace MondrAIn.Core.Tests;
 
-public class FlipTransformTests
+public class FlipVerticalTransformTests
 {
     [Fact]
-    public void Apply_MirrorsPixelsHorizontally()
+    public void Apply_MirrorsPixelsVertically()
     {
-        var source = new PixelGrid(3, 1,
+        var source = new PixelGrid(1, 3,
         [
             new PixelColor(1, 0, 0),
             new PixelColor(2, 0, 0),
             new PixelColor(3, 0, 0),
         ]);
 
-        var result = FlipTransform.Apply(source);
+        var result = FlipVerticalTransform.Apply(source);
 
         Assert.Equal(new PixelColor(3, 0, 0), result[0, 0]);
-        Assert.Equal(new PixelColor(2, 0, 0), result[1, 0]);
-        Assert.Equal(new PixelColor(1, 0, 0), result[2, 0]);
+        Assert.Equal(new PixelColor(2, 0, 0), result[0, 1]);
+        Assert.Equal(new PixelColor(1, 0, 0), result[0, 2]);
     }
 
     [Fact]
-    public void Apply_PreservesVerticalOrder()
+    public void Apply_PreservesHorizontalOrder()
     {
         var source = new PixelGrid(2, 2,
         [
@@ -33,12 +33,12 @@ public class FlipTransformTests
             new PixelColor(40, 0, 0),
         ]);
 
-        var result = FlipTransform.Apply(source);
+        var result = FlipVerticalTransform.Apply(source);
 
-        Assert.Equal(new PixelColor(20, 0, 0), result[0, 0]);
-        Assert.Equal(new PixelColor(10, 0, 0), result[1, 0]);
-        Assert.Equal(new PixelColor(40, 0, 0), result[0, 1]);
-        Assert.Equal(new PixelColor(30, 0, 0), result[1, 1]);
+        Assert.Equal(new PixelColor(30, 0, 0), result[0, 0]);
+        Assert.Equal(new PixelColor(40, 0, 0), result[1, 0]);
+        Assert.Equal(new PixelColor(10, 0, 0), result[0, 1]);
+        Assert.Equal(new PixelColor(20, 0, 0), result[1, 1]);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class FlipTransformTests
         var pixels = new[] { new PixelColor(100, 50, 25, 200) };
         var source = new PixelGrid(1, 1, pixels);
 
-        _ = FlipTransform.Apply(source);
+        _ = FlipVerticalTransform.Apply(source);
 
         Assert.Equal(new PixelColor(100, 50, 25, 200), source[0, 0]);
     }
@@ -65,7 +65,7 @@ public class FlipTransformTests
             new PixelColor(16, 17, 18),
         ]);
 
-        var result = FlipTransform.Apply(source);
+        var result = FlipVerticalTransform.Apply(source);
 
         Assert.Equal(2, result.Width);
         Assert.Equal(3, result.Height);
@@ -75,6 +75,6 @@ public class FlipTransformTests
     [Fact]
     public void Apply_ThrowsWhenSourceIsNull()
     {
-        Assert.Throws<ArgumentNullException>(() => FlipTransform.Apply(null!));
+        Assert.Throws<ArgumentNullException>(() => FlipVerticalTransform.Apply(null!));
     }
 }

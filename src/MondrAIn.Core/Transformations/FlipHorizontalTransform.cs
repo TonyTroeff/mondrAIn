@@ -5,7 +5,7 @@ namespace MondrAIn.Core.Transformations;
 /// <summary>
 /// Mirrors the image horizontally (left/right).
 /// </summary>
-public static class FlipTransform
+public static class FlipHorizontalTransform
 {
     public static PixelGrid Apply(PixelGrid source)
     {
