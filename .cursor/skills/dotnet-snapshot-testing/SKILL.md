@@ -18,11 +18,23 @@ If the agent has to create a new snapshot test, only then it must create manuall
 
 The tests themselves MUST NEVER include snapshot ensuring logic or logic for automated modification of a snapshot.
 
+## Shared test parameters
+
+Reuse `TestParameters` in the test project for snapshot theory data. It discovers image files under `Samples/` (resolved via `AppContext.BaseDirectory`) and exposes `SampleImageFilePaths()` for `[MemberData]`. Each theory case receives the **full sample file path**; derive display or snapshot names with `Path.GetFileName` when needed (for example, `Path.ChangeExtension(Path.GetFileName(sampleFilePath), ".txt")` for the matching snapshot).
+
+```csharp
+[Theory]
+[MemberData(nameof(TestParameters.SampleImageFilePaths), MemberType = typeof(TestParameters))]
+public void Apply_MatchesSnapshot(string sampleFilePath) { ... }
+```
+
+Add new `MemberData` helpers to `TestParameters` when other snapshot tests need different sample sets or extensions.
+
 ## Workflow
 
 1. Locate the affected test project and inspect existing snapshot tests before adding new patterns.
 2. Keep sample inputs under `Samples/` and expected outputs under `Snapshots/`, following the project's existing naming convention.
-3. For a new snapshot test, write normal assertion logic that reads the expected snapshot and compares it with the actual output.
+3. For a new snapshot test, wire `[MemberData]` to `TestParameters` (or a new helper there) and write normal assertion logic that reads the expected snapshot and compares it with the actual output.
 4. If the expected snapshot does not exist yet, manually create it in `Snapshots/`. Running the test once to capture the failure or actual output is allowed.
 5. Re-run the affected tests after creating or updating the snapshot. Do not finish until the relevant tests pass, or report the remaining failure.
 
