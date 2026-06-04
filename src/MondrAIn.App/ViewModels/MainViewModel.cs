@@ -12,12 +12,14 @@ public partial class MainViewModel : ObservableObject
     private readonly IFileDialogService _fileDialogService;
     private readonly IImageLoaderService _imageLoaderService;
     private readonly IPreviewImageFactory _previewImageFactory;
+    private readonly IAsciiArtRenderer _asciiArtRenderer;
 
     [ObservableProperty]
     private BitmapSource? _previewImage;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyGrayscaleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyAsciiCommand))]
     private bool _hasSourceImage;
 
     [ObservableProperty]
@@ -29,11 +31,13 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(
         IFileDialogService fileDialogService,
         IImageLoaderService imageLoaderService,
-        IPreviewImageFactory previewImageFactory)
+        IPreviewImageFactory previewImageFactory,
+        IAsciiArtRenderer asciiArtRenderer)
     {
         _fileDialogService = fileDialogService;
         _imageLoaderService = imageLoaderService;
         _previewImageFactory = previewImageFactory;
+        _asciiArtRenderer = asciiArtRenderer;
     }
 
     [RelayCommand]
@@ -65,6 +69,19 @@ public partial class MainViewModel : ObservableObject
         HasAppliedTransformation = true;
     }
 
+    [RelayCommand(CanExecute = nameof(CanApplyAscii))]
+    private void ApplyAscii()
+    {
+        if (SourceImage is null)
+        {
+            return;
+        }
+
+        var asciiArt = AsciiArtTransform.Apply(SourceImage);
+        PreviewImage = _asciiArtRenderer.Render(asciiArt, SourceImage.Width, SourceImage.Height);
+        HasAppliedTransformation = true;
+    }
+
     [RelayCommand(CanExecute = nameof(CanRevert))]
     private void Revert()
     {
@@ -78,6 +95,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     private bool CanApplyGrayscale() => HasSourceImage;
+
+    private bool CanApplyAscii() => HasSourceImage;
 
     private bool CanRevert() => HasAppliedTransformation;
 }

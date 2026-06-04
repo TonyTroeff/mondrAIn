@@ -12,6 +12,7 @@ public partial class MainWindow : Window
         DataContext = new MainViewModel(
             new FileDialogService(),
             new WpfImageLoaderService(),
-            new PreviewImageFactory());
+            new PreviewImageFactory(),
+            new AsciiArtRenderer());
     }
 }
