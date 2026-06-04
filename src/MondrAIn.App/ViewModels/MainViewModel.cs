@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MondrAIn.App.Services;
 using MondrAIn.Core.Models;
+using MondrAIn.Core.Transformations;
 
 namespace MondrAIn.App.ViewModels;
 
@@ -14,6 +15,10 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private BitmapSource? _previewImage;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyGrayscaleCommand))]
+    private bool _hasSourceImage;
 
     public PixelGrid? SourceImage { get; private set; }
 
@@ -38,6 +43,21 @@ public partial class MainViewModel : ObservableObject
 
         var grid = _imageLoaderService.LoadFromFile(filePath);
         SourceImage = grid;
+        HasSourceImage = true;
         PreviewImage = _previewImageFactory.Create(grid);
     }
+
+    [RelayCommand(CanExecute = nameof(CanApplyGrayscale))]
+    private void ApplyGrayscale()
+    {
+        if (SourceImage is null)
+        {
+            return;
+        }
+
+        var grayscale = GrayscaleTransform.Apply(SourceImage);
+        PreviewImage = _previewImageFactory.Create(grayscale);
+    }
+
+    private bool CanApplyGrayscale() => HasSourceImage;
 }

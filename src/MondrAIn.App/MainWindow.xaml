@@ -25,11 +25,18 @@
                                HorizontalAlignment="Left"
                                Margin="0,0,0,20" />
 
-        <Button Grid.Row="1"
-                HorizontalAlignment="Left"
-                Padding="16,8"
-                Content="Upload Image"
-                Command="{Binding UploadImageCommand}" />
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Left">
+            <Button Padding="16,8"
+                    Content="Upload Image"
+                    Command="{Binding UploadImageCommand}" />
+            <Button Margin="12,0,0,0"
+                    Padding="16,8"
+                    Content="Grayscale"
+                    Command="{Binding ApplyGrayscaleCommand}"
+                    IsEnabled="{Binding HasSourceImage}" />
+        </StackPanel>
 
         <Border Grid.Row="2"
                 Margin="0,16,0,0"
