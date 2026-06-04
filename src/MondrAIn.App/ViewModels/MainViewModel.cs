@@ -20,6 +20,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ApplyGrayscaleCommand))]
     private bool _hasSourceImage;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RevertCommand))]
+    private bool _hasAppliedTransformation;
+
     public PixelGrid? SourceImage { get; private set; }
 
     public MainViewModel(
@@ -44,6 +48,7 @@ public partial class MainViewModel : ObservableObject
         var grid = _imageLoaderService.LoadFromFile(filePath);
         SourceImage = grid;
         HasSourceImage = true;
+        HasAppliedTransformation = false;
         PreviewImage = _previewImageFactory.Create(grid);
     }
 
@@ -57,7 +62,22 @@ public partial class MainViewModel : ObservableObject
 
         var grayscale = GrayscaleTransform.Apply(SourceImage);
         PreviewImage = _previewImageFactory.Create(grayscale);
+        HasAppliedTransformation = true;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRevert))]
+    private void Revert()
+    {
+        if (SourceImage is null)
+        {
+            return;
+        }
+
+        PreviewImage = _previewImageFactory.Create(SourceImage);
+        HasAppliedTransformation = false;
     }
 
     private bool CanApplyGrayscale() => HasSourceImage;
+
+    private bool CanRevert() => HasAppliedTransformation;
 }
