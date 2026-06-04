@@ -55,6 +55,7 @@
             <Grid>
                 <Image Source="{Binding PreviewImage}"
                        Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
             </Grid>
