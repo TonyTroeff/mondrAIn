@@ -20,6 +20,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyGrayscaleCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyAsciiCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyFlipCommand))]
     private bool _hasSourceImage;
 
     [ObservableProperty]
@@ -82,6 +83,19 @@ public partial class MainViewModel : ObservableObject
         HasAppliedTransformation = true;
     }
 
+    [RelayCommand(CanExecute = nameof(CanApplyFlip))]
+    private void ApplyFlip()
+    {
+        if (SourceImage is null)
+        {
+            return;
+        }
+
+        var flipped = FlipTransform.Apply(SourceImage);
+        PreviewImage = _previewImageFactory.Create(flipped);
+        HasAppliedTransformation = true;
+    }
+
     [RelayCommand(CanExecute = nameof(CanRevert))]
     private void Revert()
     {
@@ -97,6 +111,8 @@ public partial class MainViewModel : ObservableObject
     private bool CanApplyGrayscale() => HasSourceImage;
 
     private bool CanApplyAscii() => HasSourceImage;
+
+    private bool CanApplyFlip() => HasSourceImage;
 
     private bool CanRevert() => HasAppliedTransformation;
 }
