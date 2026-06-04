@@ -1,10 +1,10 @@
 ---
 name: dotnet-desktop
 description: >-
-  WPF best practices: MVVM, UI threading, XAML, project layout, and mandatory
-  solution builds after every code change. Use when editing or creating WPF
-  projects, .csproj/.sln files, XAML, code-behind, ViewModels, or resource
-  dictionaries in this repository.
+  WPF best practices: MVVM, UI threading, XAML, project layout, mandatory
+  solution builds, and passing tests after every code change. Use when editing
+  or creating WPF projects, .csproj/.sln files, XAML, code-behind, ViewModels,
+  or resource dictionaries in this repository.
 ---
 
 # WPF Development
@@ -15,13 +15,13 @@ description: >-
 2. Read surrounding files first: match naming, MVVM layout, DI setup, and target framework.
 3. Follow existing project conventions—do not introduce alternate UI patterns.
 
-## Mandatory: Build After Every Change
+## Mandatory: Build and Test After Every Change
 
-**You MUST build the solution after any change** to source, XAML, resources, project files, or app configuration—before considering the task complete or moving to the next edit.
+**You MUST build the solution and ensure all tests pass after any change** to source, XAML, resources, project files, or app configuration—before considering the task complete or moving to the next edit.
 
 This rule has no exceptions for "small" or "trivial" edits.
 
-### Build workflow
+### Build and test workflow
 
 1. **Discover build target**
    - If a `.sln` exists at or above the changed files, use it.
@@ -48,9 +48,21 @@ This rule has no exceptions for "small" or "trivial" edits.
 
    Use `-c Release` only when the user asks for Release; default to Debug.
 
-3. **On failure**: read errors, fix root cause, rebuild. Repeat until the build succeeds or you report a blocker you cannot fix without user input.
+3. **Run tests** to validate the change:
 
-4. **Report to the user**: briefly state build result (success or remaining errors). Do not claim the change is done if the build failed.
+   ```powershell
+   dotnet test "path/to/Solution.sln" --no-build
+   ```
+
+   If testing a single project is appropriate:
+
+   ```powershell
+   dotnet test "path/to/Tests.csproj" --no-build
+   ```
+
+4. **On failure**: read errors, fix root cause, rebuild and rerun tests. Repeat until the build succeeds and all tests pass, or you report a blocker you cannot fix without user input.
+
+5. **Report to the user**: briefly state build and test results (success or remaining errors). Do not claim the change is done if the build failed or tests failed.
 
 ### When multiple projects changed
 
@@ -81,7 +93,7 @@ Use **MVVM**: Views (XAML) → ViewModels → Models/Services.
 - Prefer **bindings** over named control manipulation from code-behind.
 - Put shared styles in `App.xaml` or `Themes/` merged dictionaries—avoid copy-pasted setters per view.
 - Use `x:Name` only when code-behind or focus automation requires it—not for logic that belongs in bindings.
-- After XAML edits, the mandatory build step catches parse, binding, and resource errors.
+- After XAML edits, the mandatory build and test steps catch parse, binding, resource, and behavioral errors.
 
 ## Dependency Injection and Services
 
@@ -111,8 +123,10 @@ Use **MVVM**: Views (XAML) → ViewModels → Models/Services.
 - [ ] Read existing WPF patterns in the target project
 - [ ] Implement minimal scoped change
 - [ ] dotnet build (solution or startup project) — REQUIRED
+- [ ] dotnet test (solution or relevant test project) — REQUIRED
 - [ ] Fix all build errors
-- [ ] Summarize build outcome to the user
+- [ ] Fix all test failures
+- [ ] Summarize build and test outcomes to the user
 ```
 
 ## Additional Resources
