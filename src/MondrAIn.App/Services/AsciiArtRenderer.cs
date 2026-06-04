@@ -10,15 +10,12 @@ public sealed class AsciiArtRenderer : IAsciiArtRenderer
 {
     private const string FontFamilyName = "Consolas";
     private static readonly Brush BackgroundBrush = Brushes.White;
-    private static readonly Brush ForegroundBrush = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
-
-    static AsciiArtRenderer()
-    {
-        if (ForegroundBrush.CanFreeze)
-        {
-            ForegroundBrush.Freeze();
-        }
-    }
+    private static readonly Brush ForegroundBrush = Brushes.Black;
+    private static readonly Typeface GlyphTypeface = new(
+        new FontFamily(FontFamilyName),
+        FontStyles.Normal,
+        FontWeights.Bold,
+        FontStretches.Normal);
 
     public BitmapSource Render(AsciiArt art, int targetWidth, int targetHeight)
     {
@@ -36,7 +33,7 @@ public sealed class AsciiArtRenderer : IAsciiArtRenderer
 
         var cellWidth = (double)targetWidth / art.Columns;
         var cellHeight = (double)targetHeight / art.Rows;
-        var fontSize = Math.Max(1.0, cellHeight * 0.85);
+        var fontSize = Math.Max(1.0, cellHeight * 0.95);
 
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
@@ -52,7 +49,7 @@ public sealed class AsciiArtRenderer : IAsciiArtRenderer
                         character,
                         CultureInfo.InvariantCulture,
                         FlowDirection.LeftToRight,
-                        new Typeface(new FontFamily(FontFamilyName), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                        GlyphTypeface,
                         fontSize,
                         ForegroundBrush,
                         1.0);

@@ -71,8 +71,28 @@ public class AsciiArtTransformTests
         Assert.Equal(AsciiArtTransform.DensityRamp[0], result[1, 0]);
         Assert.Equal(AsciiArtTransform.DensityRamp[0], result[0, 1]);
 
-        var expectedEdgeIndex = (int)Math.Round((255.0 / 4.0) / 255.0 * (AsciiArtTransform.DensityRamp.Length - 1));
-        Assert.Equal(AsciiArtTransform.DensityRamp[expectedEdgeIndex], result[1, 1]);
+        Assert.Equal(AsciiArtTransform.DensityRamp[^1], result[1, 1]);
+    }
+
+    [Fact]
+    public void Apply_CompressedLuminanceRange_UsesFullRampViaContrastStretch()
+    {
+        var pixels = new PixelColor[64];
+        for (var y = 0; y < 8; y++)
+        {
+            for (var x = 0; x < 8; x++)
+            {
+                var density = (byte)(x < 4 && y < 4 ? 100 : 200);
+                pixels[(y * 8) + x] = new PixelColor(density, density, density);
+            }
+        }
+
+        var source = new PixelGrid(8, 8, pixels);
+
+        var result = AsciiArtTransform.Apply(source, blockSize: 4);
+
+        Assert.Equal(AsciiArtTransform.DensityRamp[0], result[0, 0]);
+        Assert.Equal(AsciiArtTransform.DensityRamp[^1], result[1, 1]);
     }
 
     [Fact]

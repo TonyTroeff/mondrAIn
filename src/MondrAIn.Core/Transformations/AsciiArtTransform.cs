@@ -25,36 +25,50 @@ public static class AsciiArtTransform
 
         var columns = (source.Width + blockSize - 1) / blockSize;
         var rows = (source.Height + blockSize - 1) / blockSize;
-        var characters = new char[columns * rows];
+        var blockCount = columns * rows;
+        var blockDensities = new double[blockCount];
         var maxRampIndex = DensityRamp.Length - 1;
 
-        for (var row = 0; row < rows; row++)
+        for (var blockIndex = 0; blockIndex < blockCount; blockIndex++)
         {
-            for (var column = 0; column < columns; column++)
+            var column = blockIndex % columns;
+            var row = blockIndex / columns;
+            var blockStartX = column * blockSize;
+            var blockStartY = row * blockSize;
+            var blockEndX = Math.Min(blockStartX + blockSize, source.Width);
+            var blockEndY = Math.Min(blockStartY + blockSize, source.Height);
+
+            var densitySum = 0.0;
+            var pixelCount = 0;
+
+            for (var y = blockStartY; y < blockEndY; y++)
             {
-                var blockStartX = column * blockSize;
-                var blockStartY = row * blockSize;
-                var blockEndX = Math.Min(blockStartX + blockSize, source.Width);
-                var blockEndY = Math.Min(blockStartY + blockSize, source.Height);
-
-                var densitySum = 0.0;
-                var pixelCount = 0;
-
-                for (var y = blockStartY; y < blockEndY; y++)
+                for (var x = blockStartX; x < blockEndX; x++)
                 {
-                    for (var x = blockStartX; x < blockEndX; x++)
-                    {
-                        var color = source[x, y];
-                        densitySum += (color.R + color.G + color.B) / 3.0;
-                        pixelCount++;
-                    }
+                    var color = source[x, y];
+                    densitySum += (color.R + color.G + color.B) / 3.0;
+                    pixelCount++;
                 }
-
-                var averageDensity = pixelCount > 0 ? densitySum / pixelCount : 0.0;
-                var rampIndex = (int)Math.Round(averageDensity / 255.0 * maxRampIndex);
-                rampIndex = Math.Clamp(rampIndex, 0, maxRampIndex);
-                characters[(row * columns) + column] = DensityRamp[rampIndex];
             }
+
+            blockDensities[blockIndex] = pixelCount > 0 ? densitySum / pixelCount : 0.0;
+        }
+
+        var minDensity = blockDensities.Min();
+        var maxDensity = blockDensities.Max();
+        var densityRange = maxDensity - minDensity;
+        var characters = new char[blockCount];
+
+        for (var blockIndex = 0; blockIndex < blockCount; blockIndex++)
+        {
+            var averageDensity = blockDensities[blockIndex];
+            var normalized = densityRange > 0
+                ? (averageDensity - minDensity) / densityRange
+                : averageDensity / 255.0;
+
+            var rampIndex = (int)Math.Round(normalized * maxRampIndex);
+            rampIndex = Math.Clamp(rampIndex, 0, maxRampIndex);
+            characters[blockIndex] = DensityRamp[rampIndex];
         }
 
         return new AsciiArt(columns, rows, characters);
